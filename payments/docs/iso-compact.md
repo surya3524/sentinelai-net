@@ -54,9 +54,3 @@ foreach (var i in result.Issues)
 | IC900, IC901 | Schema validation with caller-supplied XSDs |
 
 A valid result means these checks passed. It does not mean a network will accept the message. Dates are read but not checked, and currency codes are tested for shape, not against the ISO 4217 list.
-
-## Open questions
-
-1. **Name.** "ISO" is a trademark of the International Organization for Standardization. Check whether "ISO-Compact" is acceptable before publishing a package.
-2. **Fedwire usage guidelines** are on MyStandards under their own terms. Confirm which rules may be restated in open source.
-3. **X9.** ASC X9's forum proposed exploring a lighter ISO 20022 subset in 2021. Find out where that work stands before defining another one.
