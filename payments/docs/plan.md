@@ -11,9 +11,3 @@ Each phase ends when its exit test passes. No dates are promised.
 | **4. Outside review** | Feedback from community banks and fintechs, security review, operations guide | Two outside reviewers have run it on their own synthetic cases, and serious findings are closed |
 
 Before Fedwire's November 22, 2027 release, re-check the address rules and message versions against the Fed's final implementation guide.
-
-## Ground rules
-
-- Built on personal time. No employer code, data or documents.
-- Public specifications and synthetic data only.
-- WireAgent is not offered for live payments.
