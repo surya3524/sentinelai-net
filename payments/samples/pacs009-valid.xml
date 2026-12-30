@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic test data. The names, accounts and routing numbers are invented. -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08">
+  <FICdtTrf>
+    <GrpHdr>
+      <MsgId>MSG-0004</MsgId>
+      <CreDtTm>2026-12-29T10:15:00-05:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-FI-2001</InstrId>
+        <EndToEndId>FI-2001</EndToEndId>
+        <UETR>7a562c67-ca16-48ba-b074-65581be6f004</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">1000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-12-29</IntrBkSttlmDt>
+      <Dbtr><FinInstnId><BICFI>EXMPUS33</BICFI><Nm>Example Community Bank</Nm></FinInstnId></Dbtr>
+      <Cdtr><FinInstnId><BICFI>SMPLUS44XXX</BICFI><Nm>Sample National Bank</Nm></FinInstnId></Cdtr>
+    </CdtTrfTxInf>
+  </FICdtTrf>
+</Document>

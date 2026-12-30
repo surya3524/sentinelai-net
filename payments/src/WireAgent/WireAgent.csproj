@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\IsoCompact\IsoCompact.csproj" />
+    <ProjectReference Include="..\..\..\src\SentinelAI.Core\SentinelAI.Core.csproj" />
+    <EmbeddedResource Include="wire-agent-policy.yaml" LogicalName="WireAgent.policy.yaml" />
+  </ItemGroup>
+</Project>

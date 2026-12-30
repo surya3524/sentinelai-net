@@ -188,3 +188,7 @@ paraphrased or novel attacks. For real coverage, run an ML classifier behind
 `http_scanners` in `sentinel.yaml`. The deterministic controls (the tool firewall, secret and
 PII redaction, and exfiltration-URL blocking) hold regardless of how clever the prompt was.
 That's the core of the pitch.
+
+## Related: payments tools
+
+[`payments/`](payments/README.md) holds the concept and early prototype of ISO-Compact, an ISO 20022 parser and validator, and WireAgent, a reference architecture for AI-assisted wire operations built on SentinelAI.

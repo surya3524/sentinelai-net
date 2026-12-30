@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payments tools: ISO-Compact and WireAgent — SentinelAI.NET</title>
+<meta name="description" content="Concept and early prototype: ISO-Compact, a small ISO 20022 parser and validator for .NET, and WireAgent, a reference architecture for AI-assisted wire operations with a person in control.">
+<link rel="canonical" href="https://sentinelaidotnet.com/payments/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SentinelAI.NET">
+<meta property="og:title" content="Payments tools: ISO-Compact and WireAgent">
+<meta property="og:description" content="Concept and early prototype: ISO-Compact, a small ISO 20022 parser and validator for .NET, and WireAgent, a reference architecture for AI-assisted wire operations with a person in control.">
+<meta property="og:url" content="https://sentinelaidotnet.com/payments/">
+<meta name="theme-color" content="#f1f0eb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d130f'/%3E%3Cpath d='M16 6l8 10-8 10-8-10z' fill='%23c4f25a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f0eb;--ink:#0d130f;--ink2:#4a524c;--line:#d5d4cb;--lime:#c4f25a;--limed:#8fbf1f;--dark:#0b100c;--dark2:#131a14;--red:#d9534f;--amber:#d99a1e}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;
+ background-image:radial-gradient(#cfcec4 1px,transparent 1px);background-size:28px 28px}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.hl{background:linear-gradient(transparent 12%,var(--lime) 12%,var(--lime) 92%,transparent 92%);padding:0 .12em}
+.eyebrow{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.eyebrow:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--limed);box-shadow:0 0 0 4px rgba(196,242,90,.5)}
+h1,h2{letter-spacing:-.035em;line-height:1.02;font-weight:800}
+h2{font-size:clamp(34px,5vw,60px);margin-bottom:18px}
+h2 .serif{font-size:1.1em;letter-spacing:-.01em}
+.sub{color:var(--ink2);max-width:540px;font-size:18px}
+section{padding:100px 0}
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(241,240,235,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.mark{width:30px;height:30px;background:var(--ink);color:var(--lime);display:grid;place-items:center;border-radius:6px;font-size:16px}
+nav ul{display:flex;gap:28px;list-style:none;padding:0;font-size:14.5px;font-weight:500}
+nav ul a:hover{text-decoration:underline;text-underline-offset:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border:1.5px solid var(--ink);font-weight:600;font-size:15px;background:transparent;transition:.15s;cursor:pointer;font-family:inherit}
+.btn.dark{background:var(--ink);color:#fff}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--lime)}
+.btn.sm{padding:9px 16px;font-size:14px}
+/* hero */
+.hero{padding:76px 0 90px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(46px,7vw,88px);margin-bottom:26px}
+.hero h1 .serif{font-size:1.08em}
+.hero p{color:var(--ink2);font-size:20px;max-width:520px;margin-bottom:32px}
+.btns{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px}
+.ticks{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
+.ticks span:before{content:"✓ ";color:var(--limed);font-weight:800}
+.panel{background:var(--dark);color:#e8efe6;padding:22px;box-shadow:16px 16px 0 var(--lime);position:relative}
+.ph{display:flex;justify-content:space-between;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#9aa89a;margin-bottom:16px}
+.ph b{color:var(--lime);font-weight:500}
+.pf{display:flex;justify-content:space-between;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#9aa89a;margin-top:60px;text-transform:uppercase}
+.diagram{background:#f4f3ee;padding:16px;color:var(--ink)}
+.diagram svg{width:100%;display:block}
+/* strip */
+.strip{background:var(--ink);color:#fff;padding:22px 0}
+.strip .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font:500 13px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.strip i{color:var(--lime);font-style:normal}
+.dark-s{background:var(--dark);color:#eaf0e8;position:relative}
+.dark-s .sub{color:#9aa89a}
+.dark-s .eyebrow{color:#cfe0cb}
+.head2{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:46px}
+pre{background:#05080a;border:1px solid #243026;padding:18px;overflow:auto;font:13px/1.65 'JetBrains Mono',monospace;color:#cfe0cb}
+.k1{color:var(--lime)}.c1{color:#6f7f70}.s1{color:#8fd3ff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.fname{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;color:var(--ink2)}
+.tw{overflow-x:auto;border:1.5px solid var(--ink);background:#fbfaf6}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:16px 20px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px}
+th{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:#fff}
+td:first-child{font-weight:700}td.us{background:rgba(196,242,90,.35);font-weight:500}
+.cta{background:var(--lime);padding:80px 0;text-align:center;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.cta h2{margin-bottom:26px}.cta .btns{justify-content:center;margin:0}
+footer{padding:44px 0;font-size:14.5px;color:var(--ink2)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a:hover{text-decoration:underline}
+/* this page */
+.hero h1{font-size:clamp(42px,5.6vw,72px)}
+.hero .wrap>*,.two>*{min-width:0}
+section[id]{scroll-margin-top:68px}
+.lead{font-size:18px;color:var(--ink2);margin-bottom:20px;max-width:560px}
+.list{list-style:none;padding:0;color:var(--ink2);font-size:16px;margin-bottom:24px}
+.list li{padding:7px 0;border-top:1px solid var(--line)}
+.list b{color:var(--ink)}
+.txt{text-decoration:underline;text-underline-offset:4px}
+.dark-s .two pre{box-shadow:none}
+.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(6,1fr);border:1px solid #243026;margin-bottom:46px}
+.steps li{counter-increment:s;padding:22px 18px;border-right:1px solid #243026;font-size:14px;line-height:1.5;color:#9aa89a}
+.steps li:last-child{border:0}
+.steps li:before{content:counter(s);font:500 12px 'JetBrains Mono',monospace;color:var(--lime)}
+.steps b{display:block;color:#fff;font-size:18px;letter-spacing:-.02em;margin:6px 0}
+.steps .person{background:var(--lime);color:#1a2a0a}.steps .person b,.steps .person:before{color:#0d130f}
+.dark-s .list{color:#9aa89a}.dark-s .list li{border-color:#243026}.dark-s .list b{color:#fff}
+.dark-s .fname{color:#9aa89a}
+tr.now td{background:rgba(196,242,90,.35)}
+.src{font-size:14px;color:var(--ink2);margin-top:26px}
+@media(max-width:960px){nav ul{display:none}.hero .wrap,.head2,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.steps li{border-bottom:1px solid #243026}}
+@media(max-width:600px){.steps{grid-template-columns:1fr}section{padding:70px 0}.panel{box-shadow:10px 10px 0 var(--lime)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true">◈</span>SentinelAI.NET</a>
+  <ul>
+    <li><a href="#iso-compact">ISO-Compact</a></li><li><a href="#wire-agent">WireAgent</a></li><li><a href="#plan">Plan</a></li><li><a href="/">SentinelAI home</a></li>
+  </ul>
+  <a class="btn sm" href="https://github.com/surya3524/sentinelai-net/tree/main/payments">Source ↗</a>
+</div></nav>
+
+<main>
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="eyebrow">Concept and early prototype</div>
+    <h1>Wire payments tools <span class="hl serif">built for small banks.</span></h1>
+    <p>Two free, open-source tools for small and mid-sized U.S. banks and fintechs. <b>ISO-Compact</b> checks ISO 20022 payment messages. <b>WireAgent</b> shows how AI can help with wire exceptions while a person makes every decision.</p>
+    <div class="btns"><a class="btn dark" href="#plan">See the plan</a><a class="btn" href="https://github.com/surya3524/sentinelai-net/tree/main/payments">Read the source</a></div>
+    <div class="ticks"><span>MIT license</span><span>Public specifications</span><span>Synthetic data only</span></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><span>PACS.008 / CHECK</span><b>2 PROBLEMS</b></div>
+<pre><span class="k1">IC043</span>  CdtrAgt … MmbId
+'980000070' fails the U.S.
+routing number check.
+<span class="c1">Look for a mistyped or
+swapped digit.</span>
+
+<span class="k1">IC052</span>  Cdtr/PstlAdr
+The address mixes free-text
+lines with structured fields.
+<span class="c1">Move the free-text lines into
+structured fields.</span></pre>
+    <div class="pf" style="margin-top:22px"><span>Shortened prototype output</span></div>
+  </div>
+</div></header>
+
+<section style="padding-top:20px"><div class="wrap">
+  <div class="head2" style="margin-bottom:0">
+    <h2>The format change <span class="serif">isn’t finished.</span></h2>
+    <div><p class="lead">Fedwire moved to ISO 20022 in one day, on July 14, 2025. The next release is set for November 22, 2027, with newer message versions and new address rules.</p>
+    <p class="lead" style="margin:0">Every institution has to keep up, whatever its size. A small, free library makes that cheaper.</p></div>
+  </div>
+</div></section>
+
+<section id="iso-compact" style="padding-top:20px"><div class="wrap"><div class="two" style="gap:56px">
+  <div>
+    <div class="eyebrow">Tool 1</div>
+    <h2>ISO-Compact</h2>
+    <p class="lead">A .NET library that reads a payment message, checks it and explains each problem in plain language.</p>
+    <ul class="list">
+      <li><b>Reads</b> pacs.008 customer transfers and pacs.009 institution transfers into typed objects.</li>
+      <li><b>Checks</b> amounts, routing numbers, BICs, IBANs, references and addresses.</li>
+      <li><b>Knows the date.</b> Fedwire will accept hybrid addresses only from the 2027 release, so rules apply by date.</li>
+      <li><b>Maps</b> MT103 and MT202 fields to their MX equivalents. These tables are drafts and need expert review.</li>
+      <li><b>Stays small.</b> It needs nothing beyond .NET itself.</li>
+    </ul>
+    <a class="txt" href="https://github.com/surya3524/sentinelai-net/blob/main/payments/docs/iso-compact.md">Read the ISO-Compact design</a>
+  </div>
+  <div><div class="fname">Check a message</div>
+<pre><span class="k1">var</span> message = PacsParser.Parse(xml);
+
+<span class="k1">var</span> result = PacsValidator.Validate(
+    message,
+    ValidationProfile.Fedwire,
+    asOf: today);
+
+<span class="k1">foreach</span> (<span class="k1">var</span> i <span class="k1">in</span> result.Issues)
+    Console.WriteLine(
+        <span class="s1">$"{i.Code} {i.Problem} {i.Fix}"</span>);</pre></div>
+</div></div></section>
+
+<section id="wire-agent" class="dark-s"><div class="wrap">
+  <div class="head2">
+    <div><div class="eyebrow">Tool 2</div><h2>WireAgent <span class="serif">proposes. A person decides.</span></h2></div>
+    <p class="sub">A reference architecture for an AI agent that reads a wire exception or screening alert, finds the relevant policy and suggests what to do.</p>
+  </div>
+  <ol class="steps">
+    <li><b>Read</b>ISO-Compact parses and checks the message.</li>
+    <li><b>Screen</b>SentinelAI looks for instructions hidden in payment text.</li>
+    <li><b>Retrieve</b>The agent finds the bank’s own procedures.</li>
+    <li><b>Propose</b>The model suggests an outcome, with a reason and a confidence score.</li>
+    <li class="person"><b>Decide</b>A person accepts the proposal or changes it.</li>
+    <li><b>Record</b>Every step goes into a tamper-evident log.</li>
+  </ol>
+  <div class="two">
+    <ul class="list" style="margin:0">
+      <li><b>It cannot release funds.</b> No such function exists, and any tool missing from its policy is blocked.</li>
+      <li><b>Doubt goes to a person.</b> Low confidence, a missing citation or a model failure becomes an escalation.</li>
+      <li><b>Changes to the log show.</b> Each entry is chained to the one before it. Production use also needs write-once storage.</li>
+      <li><a class="txt" href="https://github.com/surya3524/sentinelai-net/blob/main/payments/docs/wire-agent.md">Read the WireAgent design</a></li>
+    </ul>
+    <div><div class="fname">Prototype run, shortened</div>
+<pre>CASE-3  Screening alert
+  Proposal   <span class="k1">Escalate</span>
+  Reason     Text in this case looks like
+             instructions to an AI system.
+             The model was not called.
+
+release_payment
+  <span class="k1">Blocked</span>    not in the tool policy
+             (default deny)</pre></div>
+  </div>
+</div></section>
+
+<section id="plan"><div class="wrap">
+  <div class="head2">
+    <div><div class="eyebrow">Development plan</div><h2>Each phase has <span class="serif">an exit test.</span></h2></div>
+    <p class="sub">Phase 0 exists today: a small prototype with automated tests, using a scripted stand-in for the AI model. Neither tool is ready for live payments.</p>
+  </div>
+  <div class="tw" tabindex="0" role="region" aria-label="Development plan"><table>
+    <thead><tr><th>Phase</th><th>Work</th><th>Done when</th></tr></thead>
+    <tbody>
+    <tr class="now"><td>0. Concept (now)</td><td>Designs, parser, checks, workflow and audit log</td><td>Tests pass and the demo runs offline</td></tr>
+    <tr><td>1. ISO-Compact 0.1</td><td>Full pacs.008 and pacs.009 fields, more checks, preview package</td><td>Every sample passes the official schemas</td></tr>
+    <tr><td>2. MT to MX</td><td>Expert review of the tables, then a converter</td><td>Every test message converts or reports what was lost</td></tr>
+    <tr><td>3. WireAgent alpha</td><td>A real model, document search and a reviewer screen</td><td>No unsafe release suggested on the test set, with error rates published</td></tr>
+    <tr><td>4. Outside review</td><td>Feedback from community banks and fintechs, security review</td><td>Two outside reviewers have run it and serious findings are closed</td></tr>
+    </tbody></table></div>
+  <p class="src">Sources: <a class="txt" href="https://www.frbservices.org/resources/financial-services/wires/fedwire-services-frequently-asked-questions/november-2026-release-frequently-asked-questions/">Federal Reserve, November 2027 release FAQ</a> · <a class="txt" href="https://www.iso20022.org/">ISO 20022</a>. Related work: <a class="txt" href="https://www.businesswire.com/news/home/20210202005407/en/ASC-X9-Launches-ISO-20022-Best-Practices-Forum">ASC X9’s ISO 20022 forum</a>, which set out in 2021 to make adoption easier for smaller U.S. firms. This project is independent and not endorsed by any of them.</p>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <h2>Work with <span class="serif">wires?</span></h2>
+  <p style="max-width:520px;margin:0 auto 26px">Corrections from people who handle payments every day are the most useful contribution right now.</p>
+  <div class="btns"><a class="btn dark" href="https://github.com/surya3524/sentinelai-net/issues">Open an issue on GitHub</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Part of <a class="txt" href="/">SentinelAI.NET</a> · MIT license</span>
+  <span><a href="https://github.com/surya3524/sentinelai-net/tree/main/payments">Source</a> · <a href="https://github.com/surya3524/sentinelai-net/blob/main/payments/docs/plan.md">Full plan</a></span>
+</div></footer>
+</body>
+</html>

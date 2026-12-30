@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Prototype. No package references on purpose: only the .NET base class library. -->
+  <PropertyGroup>
+    <RootNamespace>IsoCompact</RootNamespace>
+  </PropertyGroup>
+</Project>

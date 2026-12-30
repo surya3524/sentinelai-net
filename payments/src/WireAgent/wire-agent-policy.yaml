@@ -1,0 +1,11 @@
+# What the agent may do, in SentinelAI policy format. Tools that are not listed are blocked,
+# and there is deliberately no tool here that releases, amends or returns a payment.
+mode: enforce
+
+prompt_injection:
+  user_input:         { action: block,      threshold: 0.8 }
+  retrieved_document: { action: quarantine, threshold: 0.6 }
+
+tools:
+  read_message:  { action: allow, risk: low }
+  search_policy: { action: allow, risk: low }
