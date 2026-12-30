@@ -37,11 +37,3 @@ The log also holds payment details in the model's rationale. Retention, access a
 ## Confidence scores
 
 A language model's confidence is its own estimate, not a measured probability. Before the threshold means anything, it must be compared with outcomes on a labelled test set. The scripted model's scores are invented.
-
-## Not built yet
-
-- A real language model behind `IDispositionModel`
-- Retrieval over real documents: the prototype has four invented procedures and keyword search
-- A reviewer screen, sign-in and roles
-- Persistent case state: pending proposals live in memory and are lost on restart
-- An evaluation set
